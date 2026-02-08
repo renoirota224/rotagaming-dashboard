@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Financier - ROTAGAMING</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #1e293b;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --border: #e2e8f0;
+            --shadow: rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -1px;
+        }
+
+        .header-subtitle {
+            text-align: center;
+            opacity: 0.9;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px var(--shadow);
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; border-left-color: var(--success); }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; border-left-color: var(--danger); }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; border-left-color: var(--accent); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px var(--shadow);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .positive { color: var(--success); }
+        .negative { color: var(--danger); }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px var(--shadow);
+            animation: fadeIn 0.6s ease-out backwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.4s; }
+        .card:nth-child(2) { animation-delay: 0.5s; }
+
+        .card-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent) 0%, #0891b2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-family: 'Syne', sans-serif;
+            font-weight: 600;
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            background: #f8fafc;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-meta {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .transaction-amount {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .transaction-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.75rem;
+            width: auto;
+        }
+
+        .report-section {
+            margin-top: 2rem;
+            animation: fadeIn 0.6s ease-out backwards;
+            animation-delay: 0.6s;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .report-stat {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .report-stat-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        @media (max-width: 968px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #94a3b8;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💼 Dashboard Financier de ROTAGAMING</h1>
+            <div class="header-subtitle">Gérez vos revenus, dépenses et suivez votre performance</div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Revenus Totaux</div>
+                <div class="stat-value" id="totalRevenue">0 GNF</div>
+                <div class="stat-change positive" id="revenueChange">+0% ce mois</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Dépenses Totales</div>
+                <div class="stat-value" id="totalExpenses">0 GNF</div>
+                <div class="stat-change negative" id="expensesChange">-0% ce mois</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Bénéfice Net</div>
+                <div class="stat-value" id="netProfit">0 GNF</div>
+                <div class="stat-change" id="profitChange">0% ce mois</div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2 class="card-title">📈 Enregistrer une Vente</h2>
+                <form id="saleForm">
+                    <div class="form-group">
+                        <label for="saleProduct">Produit / Service</label>
+                        <input type="text" id="saleProduct" required placeholder="Ex: Consultation, Produit A">
+                    </div>
+                    <div class="form-group">
+                        <label for="saleAmount">Montant (GNF)</label>
+                        <input type="number" id="saleAmount" step="1" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="saleDate">Date</label>
+                        <input type="date" id="saleDate" required>
+                    </div>
+                    <button type="submit">Ajouter la Vente</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">📉 Enregistrer une Dépense</h2>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label for="expenseDescription">Description</label>
+                        <input type="text" id="expenseDescription" required placeholder="Ex: Achat stock, Publicité">
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseCategory">Catégorie</label>
+                        <select id="expenseCategory" required>
+                            <option value="">Sélectionner...</option>
+                            <option value="stock">Stock / Inventaire</option>
+                            <option value="marketing">Marketing / Publicité</option>
+                            <option value="operational">Opérationnel</option>
+                            <option value="salaries">Salaires / RH</option>
+                            <option value="rent">Loyer / Location</option>
+                            <option value="utilities">Services publics</option>
+                            <option value="other">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseAmount">Montant (GNF)</label>
+                        <input type="number" id="expenseAmount" step="1" required placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="expenseDate">Date</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <button type="submit">Ajouter la Dépense</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card full-width">
+            <h2 class="card-title">📊 Graphiques et Statistiques</h2>
+            <div class="tabs">
+                <div class="tab active" data-chart="revenue">Tendance des Revenus</div>
+                <div class="tab" data-chart="expenses">Dépenses par Catégorie</div>
+                <div class="tab" data-chart="comparison">Comparaison Rev/Dép</div>
+            </div>
+            <div class="chart-container">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="card">
+                <h2 class="card-title">💰 Historique des Ventes</h2>
+                <div class="transaction-list" id="salesList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📊</div>
+                        <div>Aucune vente enregistrée</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">💸 Historique des Dépenses</h2>
+                <div class="transaction-list" id="expensesList">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <div>Aucune dépense enregistrée</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card full-width report-section">
+            <div class="report-header">
+                <h2 class="card-title">📑 Rapports</h2>
+                <div>
+                    <select id="reportPeriod" style="width: auto; margin-right: 1rem;">
+                        <option value="month">Mensuel</option>
+                        <option value="year">Annuel</option>
+                    </select>
+                    <button class="btn-small" onclick="generateReport()">Générer Rapport</button>
+                </div>
+            </div>
+            <div id="reportContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // État de l'application
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+        let currentChart = null;
+        let activeChartType = 'revenue';
+
+        // Initialiser les dates par défaut
+        document.getElementById('saleDate').valueAsDate = new Date();
+        document.getElementById('expenseDate').valueAsDate = new Date();
+
+        // Gestion du formulaire de vente
+        document.getElementById('saleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const sale = {
+                id: Date.now(),
+                product: document.getElementById('saleProduct').value,
+                amount: parseFloat(document.getElementById('saleAmount').value),
+                date: document.getElementById('saleDate').value
+            };
+            sales.push(sale);
+            localStorage.setItem('sales', JSON.stringify(sales));
+            this.reset();
+            document.getElementById('saleDate').valueAsDate = new Date();
+            updateDashboard();
+            showNotification('Vente ajoutée avec succès!', 'success');
+        });
+
+        // Gestion du formulaire de dépense
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const expense = {
+                id: Date.now(),
+                description: document.getElementById('expenseDescription').value,
+                category: document.getElementById('expenseCategory').value,
+                amount: parseFloat(document.getElementById('expenseAmount').value),
+                date: document.getElementById('expenseDate').value
+            };
+            expenses.push(expense);
+            localStorage.setItem('expenses', JSON.stringify(expenses));
+            this.reset();
+            document.getElementById('expenseDate').valueAsDate = new Date();
+            updateDashboard();
+            showNotification('Dépense ajoutée avec succès!', 'success');
+        });
+
+        // Gestion des onglets
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                activeChartType = this.dataset.chart;
+                updateChart();
+            });
+        });
+
+        // Calculer les totaux
+        function calculateTotals() {
+            const totalRevenue = sales.reduce((sum, sale) => sum + sale.amount, 0);
+            const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+            const netProfit = totalRevenue - totalExpenses;
+
+            // Calculer les changements du mois
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            const currentMonthSales = sales.filter(s => {
+                const d = new Date(s.date);
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            }).reduce((sum, s) => sum + s.amount, 0);
+
+            const currentMonthExpenses = expenses.filter(e => {
+                const d = new Date(e.date);
+                return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+            }).reduce((sum, e) => sum + e.amount, 0);
+
+            const lastMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+            const lastMonthYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+
+            const lastMonthSales = sales.filter(s => {
+                const d = new Date(s.date);
+                return d.getMonth() === lastMonth && d.getFullYear() === lastMonthYear;
+            }).reduce((sum, s) => sum + s.amount, 0);
+
+            const lastMonthExpenses = expenses.filter(e => {
+                const d = new Date(e.date);
+                return d.getMonth() === lastMonth && d.getFullYear() === lastMonthYear;
+            }).reduce((sum, e) => sum + e.amount, 0);
+
+            const revenueChange = lastMonthSales > 0 ? 
+                ((currentMonthSales - lastMonthSales) / lastMonthSales * 100).toFixed(1) : 0;
+            const expensesChange = lastMonthExpenses > 0 ? 
+                ((currentMonthExpenses - lastMonthExpenses) / lastMonthExpenses * 100).toFixed(1) : 0;
+            const profitChange = (lastMonthSales - lastMonthExpenses) > 0 ? 
+                (((currentMonthSales - currentMonthExpenses) - (lastMonthSales - lastMonthExpenses)) / (lastMonthSales - lastMonthExpenses) * 100).toFixed(1) : 0;
+
+            return {
+                totalRevenue,
+                totalExpenses,
+                netProfit,
+                revenueChange,
+                expensesChange,
+                profitChange
+            };
+        }
+
+        // Mettre à jour le tableau de bord
+        function updateDashboard() {
+            const totals = calculateTotals();
+            
+            document.getElementById('totalRevenue').textContent = totals.totalRevenue.toLocaleString('fr-FR') + ' GNF';
+            document.getElementById('totalExpenses').textContent = totals.totalExpenses.toLocaleString('fr-FR') + ' GNF';
+            document.getElementById('netProfit').textContent = totals.netProfit.toLocaleString('fr-FR') + ' GNF';
+
+            document.getElementById('revenueChange').textContent = 
+                `${totals.revenueChange > 0 ? '+' : ''}${totals.revenueChange}% ce mois`;
+            document.getElementById('expensesChange').textContent = 
+                `${totals.expensesChange > 0 ? '+' : ''}${totals.expensesChange}% ce mois`;
+            
+            const profitChangeEl = document.getElementById('profitChange');
+            profitChangeEl.textContent = `${totals.profitChange > 0 ? '+' : ''}${totals.profitChange}% ce mois`;
+            profitChangeEl.className = 'stat-change ' + (totals.profitChange >= 0 ? 'positive' : 'negative');
+
+            updateSalesList();
+            updateExpensesList();
+            updateChart();
+        }
+
+        // Mettre à jour la liste des ventes
+        function updateSalesList() {
+            const list = document.getElementById('salesList');
+            if (sales.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div>Aucune vente enregistrée</div></div>';
+                return;
+            }
+
+            list.innerHTML = sales.sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(sale => `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-title">${sale.product}</div>
+                            <div class="transaction-meta">${new Date(sale.date).toLocaleDateString('fr-FR')}</div>
+                        </div>
+                        <div class="transaction-amount positive">+${sale.amount.toLocaleString('fr-FR')} GNF</div>
+                        <div class="transaction-actions">
+                            <button class="btn-small btn-danger" onclick="deleteSale(${sale.id})">Supprimer</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // Mettre à jour la liste des dépenses
+        function updateExpensesList() {
+            const list = document.getElementById('expensesList');
+            if (expenses.length === 0) {
+                list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>Aucune dépense enregistrée</div></div>';
+                return;
+            }
+
+            const categoryLabels = {
+                stock: 'Stock',
+                marketing: 'Marketing',
+                operational: 'Opérationnel',
+                salaries: 'Salaires',
+                rent: 'Loyer',
+                utilities: 'Services publics',
+                other: 'Autre'
+            };
+
+            list.innerHTML = expenses.sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(exp => `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-title">${exp.description}</div>
+                            <div class="transaction-meta">${categoryLabels[exp.category]} • ${new Date(exp.date).toLocaleDateString('fr-FR')}</div>
+                        </div>
+                        <div class="transaction-amount negative">-${exp.amount.toLocaleString('fr-FR')} GNF</div>
+                        <div class="transaction-actions">
+                            <button class="btn-small btn-danger" onclick="deleteExpense(${exp.id})">Supprimer</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // Supprimer une vente
+        function deleteSale(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette vente ?')) {
+                sales = sales.filter(s => s.id !== id);
+                localStorage.setItem('sales', JSON.stringify(sales));
+                updateDashboard();
+                showNotification('Vente supprimée', 'success');
+            }
+        }
+
+        // Supprimer une dépense
+        function deleteExpense(id) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cette dépense ?')) {
+                expenses = expenses.filter(e => e.id !== id);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                updateDashboard();
+                showNotification('Dépense supprimée', 'success');
+            }
+        }
+
+        // Mettre à jour le graphique
+        function updateChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            if (activeChartType === 'revenue') {
+                currentChart = createRevenueChart(ctx);
+            } else if (activeChartType === 'expenses') {
+                currentChart = createExpensesChart(ctx);
+            } else {
+                currentChart = createComparisonChart(ctx);
+            }
+        }
+
+        // Graphique des revenus
+        function createRevenueChart(ctx) {
+            const last6Months = [];
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                last6Months.push({
+                    month: d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+                    monthNum: d.getMonth(),
+                    year: d.getFullYear()
+                });
+            }
+
+            const data = last6Months.map(m => {
+                return sales.filter(s => {
+                    const d = new Date(s.date);
+                    return d.getMonth() === m.monthNum && d.getFullYear() === m.year;
+                }).reduce((sum, s) => sum + s.amount, 0);
+            });
+
+            return new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last6Months.map(m => m.month),
+                    datasets: [{
+                        label: 'Revenus (GNF)',
+                        data: data,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('fr-FR') + ' GNF';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Graphique des dépenses par catégorie
+        function createExpensesChart(ctx) {
+            const categories = {};
+            expenses.forEach(exp => {
+                categories[exp.category] = (categories[exp.category] || 0) + exp.amount;
+            });
+
+            const categoryLabels = {
+                stock: 'Stock',
+                marketing: 'Marketing',
+                operational: 'Opérationnel',
+                salaries: 'Salaires',
+                rent: 'Loyer',
+                utilities: 'Services publics',
+                other: 'Autre'
+            };
+
+            return new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categories).map(k => categoryLabels[k]),
+                    datasets: [{
+                        data: Object.values(categories),
+                        backgroundColor: [
+                            '#ef4444',
+                            '#f59e0b',
+                            '#06b6d4',
+                            '#8b5cf6',
+                            '#ec4899',
+                            '#14b8a6',
+                            '#64748b'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Graphique de comparaison
+        function createComparisonChart(ctx) {
+            const last6Months = [];
+            const now = new Date();
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                last6Months.push({
+                    month: d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+                    monthNum: d.getMonth(),
+                    year: d.getFullYear()
+                });
+            }
+
+            const revenueData = last6Months.map(m => {
+                return sales.filter(s => {
+                    const d = new Date(s.date);
+                    return d.getMonth() === m.monthNum && d.getFullYear() === m.year;
+                }).reduce((sum, s) => sum + s.amount, 0);
+            });
+
+            const expenseData = last6Months.map(m => {
+                return expenses.filter(e => {
+                    const d = new Date(e.date);
+                    return d.getMonth() === m.monthNum && d.getFullYear() === m.year;
+                }).reduce((sum, e) => sum + e.amount, 0);
+            });
+
+            return new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: last6Months.map(m => m.month),
+                    datasets: [{
+                        label: 'Revenus',
+                        data: revenueData,
+                        backgroundColor: '#10b981'
+                    }, {
+                        label: 'Dépenses',
+                        data: expenseData,
+                        backgroundColor: '#ef4444'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toLocaleString('fr-FR') + ' GNF';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Générer un rapport
+        function generateReport() {
+            const period = document.getElementById('reportPeriod').value;
+            const now = new Date();
+            let startDate, endDate;
+
+            if (period === 'month') {
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            } else {
+                startDate = new Date(now.getFullYear(), 0, 1);
+                endDate = new Date(now.getFullYear(), 11, 31);
+            }
+
+            const periodSales = sales.filter(s => {
+                const d = new Date(s.date);
+                return d >= startDate && d <= endDate;
+            });
+
+            const periodExpenses = expenses.filter(e => {
+                const d = new Date(e.date);
+                return d >= startDate && d <= endDate;
+            });
+
+            const totalRevenue = periodSales.reduce((sum, s) => sum + s.amount, 0);
+            const totalExpenses = periodExpenses.reduce((sum, e) => sum + e.amount, 0);
+            const netProfit = totalRevenue - totalExpenses;
+            const margin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
+
+            const reportContent = `
+                <div class="report-stats">
+                    <div class="report-stat">
+                        <div class="report-stat-label">Revenus</div>
+                        <div class="report-stat-value">${totalRevenue.toLocaleString('fr-FR')} GNF</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-label">Dépenses</div>
+                        <div class="report-stat-value">${totalExpenses.toLocaleString('fr-FR')} GNF</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-label">Bénéfice</div>
+                        <div class="report-stat-value">${netProfit.toLocaleString('fr-FR')} GNF</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-label">Marge</div>
+                        <div class="report-stat-value">${margin}%</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-label">Nb. Ventes</div>
+                        <div class="report-stat-value">${periodSales.length}</div>
+                    </div>
+                    <div class="report-stat">
+                        <div class="report-stat-label">Nb. Dépenses</div>
+                        <div class="report-stat-value">${periodExpenses.length}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reportContent').innerHTML = reportContent;
+        }
+
+        // Notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : '#ef4444'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 10px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialiser le dashboard au chargement
+        updateDashboard();
+    </script>
+</body>
+</html>
